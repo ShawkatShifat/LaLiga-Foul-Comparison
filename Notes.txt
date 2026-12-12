@@ -1,0 +1,79 @@
+# Analysis notes: Barcelona fouls and cards, 2010/11-2017/18 vs 2018/19-2025/26
+
+Last updated: 2026-12-12
+
+## Question
+Did Barcelona's fouls and cards, committed and received, change between Period A (2010/11-2017/18) and Period B (2018/19-2025/26), compared with Real Madrid and the rest of LaLiga?
+
+## Hypothesis (written before looking at results)
+If Barcelona were treated more favourably in Period A, I would expect fewer fouls committed, more fouls received, fewer own cards and more opponent cards, relative to the rest of the league, than in Period B.
+
+## Context
+[One neutral sentence on the referee-payments case, with the source link and the date you checked it. Write only what the source says.]
+
+## Data
+- Source: Football-Data.co.uk, LaLiga (SP1 files), 16 seasons, 2010/11 to 2025/26. Credit: https://www.football-data.co.uk
+- Rows loaded: ___ (expected 6,080 matches, 380 per season)
+- Columns used: Date, HomeTeam, AwayTeam, FTHG, FTAG, FTR, HF, AF, HY, AY, HR, AR (plus Season, derived from the file name)
+
+## Data quality findings
+- Fouls and cards (HF, AF, HY, AY, HR, AR): 0% missing in every season.
+- Referee: 100% missing in the files used, so no referee analysis is possible. The Referee column is not used.
+- Penalties: not available in this source.
+- Dates: day/month/year in the source; converted with day-first parsing.
+
+## Definitions
+- Fouls received = the opponent's fouls committed in the same match.
+- Opponent yellows / reds ("YellowsAgainst", "RedsAgainst") = cards shown to the opposing team in that match.
+- NetFouls = fouls received minus fouls committed (positive = fouled more than fouling).
+- Period A = 2010/11-2017/18. Period B = 2018/19-2025/26.
+- Comparison group: "Rest of league" = all clubs other than Barcelona and Real Madrid.
+
+## Method
+1. Combined 16 season files into one table and validated it (matches per season, team names, no negative values, result consistent with goals).
+2. Reshaped to one row per club per match (two rows per match).
+3. Checked that fouls, yellows and reds balance between a club and its opponents.
+4. Difference-in-differences: (club's change between periods) minus (rest-of-league change between periods).
+5. Approximate 95% range from a bootstrap (2,000 resamples of matches).
+6. Sensitivity check excluding 2020/21 (played mostly without fans): ___ (add result).
+
+## Results so far (Barcelona, all venues, per match, 304 matches in each period)
+
+| Metric | Period A | Period B | Change | DiD vs rest of league | Approx. 95% range |
+|---|---|---|---|---|---|
+| Fouls committed | 10.49 | 10.70 | +0.21 | +1.31 | 0.74 to 1.87 |
+| Fouls received | 15.10 | 13.38 | -1.72 | -0.67 | -1.33 to 0.05 |
+| Net fouls | 4.61 | 2.68 | -1.93 | -1.98 | -2.81 to -1.11 |
+| Own yellows | 1.78 | 2.07 | +0.29 | +0.50 | 0.27 to 0.73 |
+| Opponent yellows | 2.80 | 2.38 | -0.43 | -0.27 | -0.53 to -0.03 |
+| Own reds | 0.056 | 0.092 | +0.036 | +0.062 | 0.020 to 0.108 |
+| Opponent reds | 0.178 | 0.148 | -0.030 | -0.009 | -0.074 to 0.058 |
+
+Reading the table: a range that excludes 0 means the data shows a difference in Barcelona's change relative to the league for that metric. A range that includes 0 (fouls received, opponent reds) shows no clear difference.
+
+Observations:
+- The direction is mixed: Barcelona's fouls committed and own yellows rose relative to the league, while net fouls and opponent yellows fell.
+- Real Madrid results: ___ (add after running the same query for Real Madrid).
+- Without 2020/21: ___ (add after Cell 11).
+- Step at 2018/19 or gradual drift (trend chart): ___
+
+## Limitations
+- VAR was introduced in LaLiga in 2018/19, exactly at the period boundary, so a change cannot be attributed to any single cause.
+- Playing style, squad strength, opponent mix and match state are not controlled for.
+- 2020/21 was mostly played without fans.
+- No referee or penalty data in this source.
+- Seven metrics were examined; a few ranges excluding 0 can occur by chance.
+- The range assumes independent matches, so it is approximate.
+- Results are descriptive. They do not show cause, intent or wrongdoing by anyone.
+
+## Files
+- `laliga_analysis.ipynb`: full analysis notebook
+- `club_matches.csv`: one row per club per match
+- `did_summary.csv`: difference-in-differences results
+- `did_summary_no2021.csv`: same, excluding 2020/21
+- `notes.md`: this file
+
+## Next steps
+- [ ] Run the Real Madrid and no-2020/21 checks and fill in the blanks above
+- [ ] Export CSVs and build the Tableau dashboards
+- [ ] Publish and add the dashboard link here
